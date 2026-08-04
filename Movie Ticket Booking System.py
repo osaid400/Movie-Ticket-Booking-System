@@ -11,25 +11,57 @@ from datetime import datetime
 
 
 class Movie:
-    
     def __init__(self, movie_id, name, genre, show_time, ticket_price, available_seats=None):
         self.movie_id = movie_id
         self.name = name
         self.genre = genre
         self.show_time = show_time
         self.ticket_price = ticket_price
-        self.available_seats = available_seats if available_seats else ["A1","A2","A3","A4","B1","B2","B3","B4","C1","C2"]
+        self.all_seats = ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4"]
+        self.available_seats = available_seats if available_seats is not None else list(self.all_seats)
+
+    def display_seat_grid(self):
+        print("\n" + " " * 15 + "=====================================")
+        print(" " * 15 + "         SCREEN THIS WAY             ")
+        print(" " * 15 + "=====================================")
+        
+        rows = {}
+        for seat in self.all_seats:
+            row_letter = seat[0]
+            if row_letter not in rows:
+                rows[row_letter] = []
+            
+            if seat in self.available_seats:
+                rows[row_letter].append(f"[{seat}]")
+            else:
+                rows[row_letter].append("[XX]")  # XX represents Booked Seat
+
+        print()
+        for row_letter, seats in rows.items():
+            seats_str = "   ".join(seats)
+            print(f"  ROW {row_letter} :    {seats_str}")
+        print("\n  Legend: [A1] = Available  |  [XX] = Already Booked\n")
 
     def to_dict(self):
         return {
-            "Movie ID": self.movie_id, "Movie Name": self.name, "Genre": self.genre,
-            "Show Time": self.show_time, "Ticket Price": self.ticket_price,
+            "Movie ID": self.movie_id, 
+            "Movie Name": self.name, 
+            "Genre": self.genre,
+            "Show Time": self.show_time, 
+            "Ticket Price": self.ticket_price,
             "Available Seats": self.available_seats
         }
 
     @classmethod
     def from_dict(cls, data):
-        return cls(data["Movie ID"], data["Movie Name"], data["Genre"], data["Show Time"], data["Ticket Price"], data["Available Seats"])
+        return cls(
+            data["Movie ID"], 
+            data["Movie Name"], 
+            data["Genre"], 
+            data["Show Time"], 
+            data["Ticket Price"], 
+            data["Available Seats"]
+        )
 
 
 class User:
@@ -59,12 +91,12 @@ class MovieBookingSystem:
         return Movie.from_dict(m) if isinstance(m, dict) else m
     
     def _find_movie(self, movie_id): 
-        return
-        next((m for m in self.movies if m.movie_id == movie_id), None)
+        return next((m for m in self.movies if m.movie_id == movie_id), None)
 
     def load_movies(self):
         if os.path.exists(self.movies_file):
-            with open(self.movies_file, "r") as file: data = json.load(file)
+            with open(self.movies_file, "r") as file: 
+                data = json.load(file)
             self.movies = [self._normalize_movie(m) for m in data]
         else:
             self.movies = []
@@ -75,23 +107,22 @@ class MovieBookingSystem:
             json.dump([m.to_dict() for m in self.movies], file, indent=4)
 
     def load_booking(self):
-        self.booking = json.load(open(self.booking_file))if os.path.exists(self.booking_file) else []
+        self.booking = json.load(open(self.booking_file)) if os.path.exists(self.booking_file) else []
 
     def save_booking(self):
-        with open(self.booking_file, "w") as file: json.dump(self.booking, file, indent=4)
+        with open(self.booking_file, "w") as file: 
+            json.dump(self.booking, file, indent=4)
 
     def load_booking_history(self):
         self.booking_history = json.load(open(self.booking_history_file)) if os.path.exists(self.booking_history_file) else []
     
     def save_booking_history(self):
-        with open(self.booking_history_file, "w") as file: json.dump(self.booking_history, file, indent=4)
+        with open(self.booking_history_file, "w") as file: 
+            json.dump(self.booking_history, file, indent=4)
     
     @staticmethod
     def format_currency(amount): 
         return f"Rs. {amount:,.2f}"
-
-    def _find_movie(self, movie_id): 
-        return next((m for m in self.movies if m.movie_id == movie_id), None)        
 
     def admin_login(self):
         username = input("Enter admin username: ").strip()
@@ -143,12 +174,11 @@ class MovieBookingSystem:
     
     def customer_menu(self):
         while True:
-            print("=================== CUSTOMER MENU =====================")
-            print()
+            print("\n=================== CUSTOMER MENU =====================")
             print("=============== Select the Option (0-8) ===============")
             print("1. View Movies")
             print("2. Search Movie")
-            print("3. Book Movie")
+            print("3. Book Movie (Visual Seat Selection)")
             print("4. View My Booking")
             print("5. Update Booking ")
             print("6. Cancel Booking")
@@ -159,7 +189,7 @@ class MovieBookingSystem:
             
             try: 
                 choice = int(input("Enter: "))
-            except:
+            except ValueError:
                 print("Invalid!")
                 continue
 
@@ -179,12 +209,13 @@ class MovieBookingSystem:
                 self.calculate_bill()
             elif choice == 8: 
                 self.checkout()
-            elif choice == 0: return
+            elif choice == 0: 
+                return
 
     def add_new_movie(self):
         try: 
             movie_id = int(input("Enter Movie ID: "))
-        except:
+        except ValueError:
             print("Invalid ID!")
             return
         
@@ -198,7 +229,7 @@ class MovieBookingSystem:
         
         try:
             price = float(input("Ticket Price: "))
-        except: 
+        except ValueError: 
             print("Invalid Price!")
             return
         
@@ -207,7 +238,6 @@ class MovieBookingSystem:
         print("New Movie added Successfully!")
 
     def remove_movie(self):
-        
         print("\n===================== REMOVE MOVIE =====================")
         try:
             movie_id = int(input("Enter Movie ID to remove: "))
@@ -230,20 +260,20 @@ class MovieBookingSystem:
             print("          No movies available!          ")
             print("========================================")
             return
-        print("="*120)
-        print("{:<10} {:<25} {:<12} {:<10} {:>15} {:>40}".format("Movie ID", "Movie Name", "Genre", "Show Time", "Price", "Available Seats"))
-        print("="*120)
+        print("="*130)
+        print("{:<10} {:<30} {:<12} {:<10} {:>15} {:>30}".format("Movie ID", "Movie Name", "Genre", "Show Time", "Price", "Available Seats Count"))
+        print("="*130)
         for m in self.movies:
-            print("{:<10} {:<25} {:<12} {:<10} {:>15} {:>40}".format(
+            print("{:<10} {:<30} {:<12} {:<10} {:>15} {:>25}".format(
                 m.movie_id, m.name[:24], m.genre, m.show_time,
-                self.format_currency(m.ticket_price), ", ".join(m.available_seats)
+                self.format_currency(m.ticket_price), f"{len(m.available_seats)} / {len(m.all_seats)}"
             ))
-        print("="*120)
+        print("="*130)
 
     def update_movie(self):
         try:
             movie_id = int(input("Enter Movie ID to update: "))
-        except:
+        except ValueError:
             print("Invalid ID!")
             return
         
@@ -333,12 +363,8 @@ class MovieBookingSystem:
             print(f"Phone         : {phone}")
             print(f"Date & Time   : {rec.get('Date')} {rec.get('Time')}")
             print(f"Payment Method: {rec.get('Payment Method', 'N/A')}")
-            print(f"Booked Movies:  {rec.get('Movie ID')}")
 
             print("  " + "-" * 75)
-            print(f"  Subtotal    : {self.format_currency(rec.get('Subtotal', 0))}")
-            print(f"  Discount    : -{self.format_currency(rec.get('Discount', 0))}")
-            print(f"  GST (5%)    : +{self.format_currency(rec.get('GST', 0))}")
             print(f"  Grand Total : {self.format_currency(rec.get('Grand Total', 0))}")
             print("=" * 83)
 
@@ -356,7 +382,7 @@ class MovieBookingSystem:
         if receipt_numbers:
             return max(receipt_numbers) + 1
         return 1001
-
+    
     def search_movie(self):
         while True:
             print("Search by:\n1. Movie ID\n2. Movie Name\n3. Genre")
@@ -364,88 +390,57 @@ class MovieBookingSystem:
             print()
 
             if search_choice == "1":
-                while True:
-                    try:
-                        search_id = int(input("Enter the Movie ID: ").strip())
-                        break
-                    except ValueError:
-                        print("Invalid Movie ID! Please enter a number.")
-
-                if search_id <= 0:
-                    print("Enter a valid Movie ID!")
+                try:
+                    search_id = int(input("Enter the Movie ID: ").strip())
+                except ValueError:
+                    print("Invalid Movie ID!")
                     continue
 
-                found_movie = next((movie for movie in movies if movie["Movie ID"] == search_id), None)
+                found_movie = self._find_movie(search_id) 
                 if not found_movie:
                     print("No movies found with that Movie ID.")
                     return
-                print("=" * 130)
-                print("{:<15} {:<24} {:<15} {:>18} {:>28}".format("Movie ID", "Movie Name", "Genre", "Ticket Price", "Available Seats"))
-                print("=" * 130)
-                print("{:<15} {:<24} {:<15} {:>18} {:>45}".format(
-                    found_movie["Movie ID"],
-                    found_movie["Movie Name"],
-                    found_movie["Genre"],
-                    self.format_currency(found_movie["Ticket Price"]),
-                    ", ".join(found_movie["Available Seats"]),
-                ))
-                print("=" * 130)
-                return
-
-            if search_choice == "2":
-                search_name = input("Enter the Movie Name to search: ").strip()
-                if not search_name:
-                    print("Please enter a valid Movie Name.")
-                    return
-
-                results = [movie for movie in movies if search_name.lower() in movie["Movie Name"].lower()]
-                if not results:
-                    print("No movies found with that name.")
-                    return
-                print("=" * 130)
-                print("{:<15} {:<24} {:<15} {:>18} {:>28}".format("Movie ID", "Movie Name", "Genre", "Ticket Price", "Available Seats"))
-                print("=" * 130)
-             
-                for movie in results:
-                    print("{:<15} {:<24} {:<15} {:>18} {:>45}".format(
-                        movie["Movie ID"],
-                        movie["Movie Name"],
-                        movie["Genre"],
-                        self.format_currency(movie["Ticket Price"]),
-                    ", ".join(movie["Available Seats"]),
-                    ))
-                    print("=" * 130)
-                    return
-
-            if search_choice == "3":
-                search_genre = input("Enter the Genre to search: ").strip()
-                if not search_genre:
-                    print("Please enter a valid Genre.")
-                    return
-
-                results = [movie for movie in movies if search_genre.lower() in movie["Genre"].lower()]
-                if not results:
-                    print("No movies found in that Genre.")
-                    return
-                print("=" * 130)
-                print("{:<15} {:<24} {:<15} {:>18} {:>28}".format("Movie ID", "Movie Name", "Genre", "Ticket Price", "Available Seats"))
-                print("=" * 130)
             
-                for movie in results:
-                    print("{:<15} {:<24} {:<15} {:>18} {:>45}".format(
-                        movie["Movie ID"],
-                        movie["Movie Name"],
-                        movie["Genre"],
-                        self.format_currency(movie["Ticket Price"]),
-                        ", ".join(movie["Available Seats"]),
-                    ))
-                    print("=" * 130)
+                print("=" * 120)
+                print("{:<10} {:<25} {:<12} {:<10} {:>15}".format("ID", "Movie Name", "Genre", "Show Time", "Price"))
+                print("=" * 120)
+                print("{:<10} {:<25} {:<12} {:<10} {:>15}".format(
+                    found_movie.movie_id, 
+                    found_movie.name,
+                    found_movie.genre,
+                    found_movie.show_time,
+                    self.format_currency(found_movie.ticket_price)
+                ))
+                print("=" * 120)
+                found_movie.display_seat_grid()
                 return
 
-            print("Invalid search choice. Please select 1, 2, or 3.")
+            elif search_choice == "2":
+                search_name = input("Enter the Movie Name to search: ").strip()
+                results = [m for m in self.movies if search_name.lower() in m.name.lower()] 
 
+                if not results: 
+                    print("No movies found.")
+                    return
+                
+                for m in results:
+                    print(f"{m.movie_id} - {m.name} - {m.genre} - {self.format_currency(m.ticket_price)}")
+                return
+
+            elif search_choice == "3":
+                search_genre = input("Enter the Genre to search: ").strip()
+                results = [m for m in self.movies if search_genre.lower() in m.genre.lower()] 
+
+                if not results: 
+                    print("No movies found.")
+                    return
+                for m in results:
+                    print(f"{m.movie_id} - {m.name} - {m.genre} - {self.format_currency(m.ticket_price)}")
+                return
+            else:
+                print("Invalid choice. Please select 1, 2, or 3.")
+    
     def book_movie(self):
-
         while True:
             try:
                 movie_id = int(input("Enter the Movie ID: ").strip())
@@ -457,30 +452,21 @@ class MovieBookingSystem:
             print("Enter a valid Movie ID!")
             return
 
-        
-        movie = next((movie for movie in movies if movie["Movie ID"] == movie_id), None)
+        movie = self._find_movie(movie_id)   
         if movie is None:
             print("Movie not found!")
             return
 
-        print("Selected Movie:")
-        print("=" * 130)
-        print("{:<15} {:<24} {:<15} {:>18} {:>28}".format("Movie ID", "Movie Name", "Genre", "Ticket Price", "Available Seats"))
-        print("=" * 130)
-        print("{:<15} {:<24} {:<15} {:>15} {:>48}".format(
-            movie["Movie ID"],
-            movie["Movie Name"],
-            movie["Genre"],
-            self.format_currency(movie["Ticket Price"]),
-            ", ".join(movie["Available Seats"]),
-        ))
-        print("=" * 130)
-
-        if not movie["Available Seats"]:
-            print("No seats are available for this movie.")
+        print(f"\nSelected Movie: {movie.name} ({movie.genre}) - Price: {self.format_currency(movie.ticket_price)}")
+        
+        if not movie.available_seats:
+            print("Housefull! No seats are available for this movie.")
             return
 
-        print("Enter the seat codes you want to book (example: A1, B3, C2)")
+        # Displaying Visual Grid Mapping
+        movie.display_seat_grid()
+
+        print("Enter the seat codes you want to book separated by comma (e.g. A1, A2)")
         seat_input = input("Seat codes: ").strip().upper()
 
         if not seat_input:
@@ -490,66 +476,61 @@ class MovieBookingSystem:
         selected_seats = []
         for seat in seat_input.replace(",", " ").split():
             seat = seat.strip()
-            if seat in movie["Available Seats"]:
+            if seat in movie.available_seats:
                 if seat not in selected_seats:
                     selected_seats.append(seat)
             else:
-                print(f"Seat {seat} is not available.")
+                print(f"Seat {seat} is either invalid or already booked!")
 
         if not selected_seats:
             print("No valid seats selected.")
             return
 
-        booked_seats = selected_seats
-        remaining_seats = [seat for seat in movie["Available Seats"] if seat not in booked_seats]
-        movie["Available Seats"] = remaining_seats
+        for seat in selected_seats:
+            movie.available_seats.remove(seat)
 
-        movie = self._find_movie(movie_id)
-        existing_booking = next((movie_item for movie_item in booking if movie_item["Movie ID"] == movie_id), None)
+        existing_booking = next((b for b in self.booking if b["Movie ID"] == movie_id), None)
         if existing_booking:
-            existing_booking["Seats Booked"] += len(booked_seats)
-            existing_booking["Seat Numbers"].extend(booked_seats)
+            existing_booking["Seats Booked"] += len(selected_seats)
+            existing_booking["Seat Numbers"].extend(selected_seats)
         else:
             self.booking.append({
                 "Movie ID": movie_id,
-                "Movie Name": movie["Movie Name"],
-                "Movie Genre": movie["Genre"],  
-                "Ticket Price": movie["Ticket Price"],
-                "Seats Booked": len(booked_seats),
-                "Seat Numbers": booked_seats,
+                "Movie Name": movie.name,
+                "Movie Genre": movie.genre,  
+                "Ticket Price": movie.ticket_price,
+                "Seats Booked": len(selected_seats),
+                "Seat Numbers": selected_seats,
             })
         
-        print(f"{len(booked_seats)} seat(s) booked successfully for {movie['Movie Name']}.")
-        print("Assigned Seats:", ", ".join(booked_seats))
-        print("Remaining Available Seats:", ", ".join(movie["Available Seats"]) if movie["Available Seats"] else "No seats left")
+        print(f"\n{len(selected_seats)} seat(s) booked successfully for {movie.name}!")
+        print("Your Assigned Seats:", ", ".join(selected_seats))
         self.save_booking()
         self.save_movies()
 
     def view_my_booking(self):
-        if not booking:
-            print("=====================================================================================================================")
+        if not self.booking:
+            print("=" * 115)
             print("---------------------------------------------------- No Booking! ----------------------------------------------------")
-            print("=====================================================================================================================")
+            print("=" * 115)
             return
 
         print("=" * 130)
         print("{:<15} {:<24} {:<15} {:>18} {:>28}".format("Movie ID", "Movie Name", "Genre", "Ticket Price", "Seats Booked"))
         print("=" * 130)
     
-        for movie in booking:
+        for item in self.booking:
             print("{:<15} {:<24} {:<15} {:>15} {:>27}".format(
-                movie["Movie ID"],
-                movie["Movie Name"],
-                movie["Movie Genre"],
-                self.format_currency(movie["Ticket Price"]),
-                ", ".join(movie["Seat Numbers"]),
+                item["Movie ID"],
+                item["Movie Name"],
+                item["Movie Genre"],
+                self.format_currency(item["Ticket Price"]),
+                ", ".join(item["Seat Numbers"]),
             ))
         print("=" * 130)
 
     def update_booking(self):
-        global booking, movies
-
-        if not booking:
+        if not self.booking:
             print("Booking is Empty! Nothing to update.")
             return
 
@@ -559,18 +540,14 @@ class MovieBookingSystem:
             print("Invalid Movie ID! Please enter a number.")
             return
 
-        booking_movie = next((movie_item for movie_item in booking if movie_item["Movie ID"] == movie_id), None)
+        booking_movie = next((item for item in self.booking if item["Movie ID"] == movie_id), None)
         if booking_movie is None:
             print("Movie not found in current booking.")
             return
 
-        movie = next((movie_item for movie_item in movies if movie_item["Movie ID"] == movie_id), None)
+        movie = self._find_movie(movie_id)
         if movie is None:
-            print("Movie not found in movies list. Data mismatch.")
-            return
-
-        if not booking_movie["Seat Numbers"]:
-            print("No seats booked for this movie.")
+            print("Movie not found in movies list.")
             return
 
         print("Your Booked Seats:", ", ".join(booking_movie["Seat Numbers"]))
@@ -580,7 +557,8 @@ class MovieBookingSystem:
             print(f"Seat {old_seat} is not in your booking!")
             return
 
-        print("Available Seats:", ", ".join(movie["Available Seats"]) if movie["Available Seats"] else "No seats available")
+        # Show Grid Layout to pick new seat
+        movie.display_seat_grid()
         new_seat = input("Enter the new seat number: ").strip().upper()
 
         if not new_seat:
@@ -591,28 +569,22 @@ class MovieBookingSystem:
             print("New seat is same as old seat! No change made.")
             return
 
-        if new_seat in booking_movie["Seat Numbers"]:
-            print(f"Seat {new_seat} is already in your booking.")
-            return
-
-        if new_seat not in movie["Available Seats"]:
+        if new_seat not in movie.available_seats:
             print(f"Seat {new_seat} is not available!")
             return
 
-        self.movie["Available Seats"].append(old_seat)
-        self.movie["Available Seats"].remove(new_seat)
+        movie.available_seats.append(old_seat)
+        movie.available_seats.remove(new_seat)
 
         seat_index = booking_movie["Seat Numbers"].index(old_seat)
         booking_movie["Seat Numbers"][seat_index] = new_seat
-        booking_movie["Seats Booked"] = len(booking_movie["Seat Numbers"])
 
         print(f"Seat updated successfully! {old_seat} -> {new_seat}")
-        print("Your Updated Seats:", ", ".join(booking_movie["Seat Numbers"]))
         self.save_movies()
         self.save_booking()
 
     def cancel_booking(self):
-        if not booking:
+        if not self.booking:
             print("Booking is Empty! Nothing to remove.")
             return
 
@@ -622,7 +594,7 @@ class MovieBookingSystem:
             print("Invalid Movie ID! Please enter a number.")
             return
 
-        booking_movie = next((movie for movie in booking if movie["Movie ID"] == movie_id), None)
+        booking_movie = next((b for b in self.booking if b["Movie ID"] == movie_id), None)
         if booking_movie is None:
             print("Movie not found in current booking.")
             return
@@ -633,56 +605,64 @@ class MovieBookingSystem:
             print("Removal cancelled.")
             return
 
-        movie = next((movie for movie in movies if movie["Movie ID"] == movie_id), None)
+        movie = self._find_movie(movie_id)
         if movie:
             for seat in booking_movie["Seat Numbers"]:
-                if seat not in movie["Available Seats"]:
-                    movie["Available Seats"].append(seat)
+                if seat not in movie.available_seats:
+                    movie.available_seats.append(seat)
 
         self.booking.remove(booking_movie)
         self.save_booking()
         self.save_movies()
         print("Booking removed successfully.")
-        return
 
-    def print_booking_summary(self,booking_list):
-        grand_total = 0
+    def print_booking_summary(self, booking_list):
+        subtotal = 0
         print("=" * 130)
         print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("Movie ID", "Movie Name", "Genre", "Ticket Price", "Qty", "Subtotal"))
         print("=" * 130)
 
         for movie in booking_list:
             seat_count = len(movie["Seat Numbers"])
-            subtotal = movie["Ticket Price"] * seat_count
-            grand_total += subtotal
+            item_subtotal = movie["Ticket Price"] * seat_count
+            subtotal += item_subtotal
             print("{:<15} {:<24} {:<15} {:>15} {:>12} {:>18}".format(
                 movie["Movie ID"],
                 movie["Movie Name"],
                 movie["Movie Genre"],
                 self.format_currency(movie["Ticket Price"]),
                 seat_count,
-                self.format_currency(subtotal),
+                self.format_currency(item_subtotal),
             ))
 
-        print("="*130)
-        print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", "Grand Total", self.format_currency(grand_total)))
-        print("===============================================================================================================================")
+        # Calculations
+        discounted_total, discount_rate = self.apply_discount(subtotal)
+        discount_amount = subtotal - discounted_total
+        grand_total, gst_amount = self.calculate_gst(discounted_total)
+
+        print("=" * 130)
+        print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", "Subtotal:", self.format_currency(subtotal)))
+        
+        if discount_rate > 0:
+            print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", f"Discount ({int(discount_rate*100)}%):", f"-{self.format_currency(discount_amount)}"))
+            print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", "After Discount:", self.format_currency(discounted_total)))
+            
+        print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", "GST (5%):", f"+{self.format_currency(gst_amount)}"))
+        print("=" * 130)
+        print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", "GRAND TOTAL:", self.format_currency(grand_total)))
+        print("=" * 130)
+        
         return grand_total
 
-    def get_next_receipt_number(self):
-        if not os.path.exists("customer_receipts"):
-            os.makedirs("customer_receipts")
-    
-        receipt_files = [name for name in os.listdir("customer_receipts") if name.startswith("receipt_") and name.endswith(".txt")]
-        receipt_numbers = []
-        for filename in receipt_files:
-            try:
-                receipt_numbers.append(int(filename[len("receipt_"):-4]))
-            except ValueError:
-                continue
-        if receipt_numbers:
-            return max(receipt_numbers) + 1
-        return 1001
+    def calculate_bill(self):
+        if not self.booking:
+            print("=====================================================================================================================")
+            print("---------------------------------------------------- No Booking! ----------------------------------------------------")
+            print("=====================================================================================================================")
+            return 0
+
+        print("\n=============================================== BILL DETAILS ===============================================")
+        return self.print_booking_summary(self.booking)
 
     def exit_system(self):
         print("===================================================")
@@ -693,66 +673,66 @@ class MovieBookingSystem:
         input("Press Enter to close window!")
         sys.exit()
 
-    def calculate_bill(self):
-        if not booking:
-            print("=====================================================================================================================")
-            print("---------------------------------------------------- No Booking! ----------------------------------------------------")
-            print("=====================================================================================================================")
-            return 0
-
-        return self.print_booking_summary(booking)
-    
     def _calculate_subtotal(self, booking_list):
         return sum(item["Ticket Price"] * item["Seats Booked"] for item in booking_list)
 
     def _generate_receipt_lines(self, receipt_no, name, phone, booking_list, subtotal, discounted_total, discount_rate, gst_amount, grand_total, payment):
         lines = []
-        lines.append("="*85)
+        lines.append("=" * 85)
         lines.append("{:^85}".format("MOVIE BOOKING - RECEIPT"))
-        lines.append("="*85)
-        lines.append(f"Receipt No    : {receipt_no}")
-        lines.append(f"Customer Name : {name}")
-        lines.append(f"Phone         : {phone if phone else 'Not Available'}")
-        lines.append(f"Date & Time   : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-        lines.append(f"Payment Method: {payment}")
-        lines.append("-"*85)
-        lines.append("{:<8} {:<25} {:>8} {:>12} {:>15}".format("ID", "Movie Name", "Seats", "Price", "Subtotal"))
-        lines.append("-"*85)
+        lines.append("=" * 85)
+        lines.append(f"Receipt No        : {receipt_no}")
+        lines.append(f"Customer Name     : {name}")
+        lines.append(f"Phone             : {phone if phone else 'Not Available'}")
+        lines.append(f"Date & Time       : {datetime.now().strftime('%d-%m-%Y %H:%M:%S')}")
+        lines.append(f"Payment Method    : {payment}")
+        lines.append("-" * 85)
+        lines.append("{:<8} {:<22} {:^15} {:>15} {:>18}".format("ID", "Movie Name", "Total Seats", "Price", "Subtotal"))
+        lines.append("-" * 85)
     
+        all_seat_codes = []
         for item in booking_list:
             sub = item["Ticket Price"] * item["Seats Booked"]
-            lines.append("{:<8} {:<25} {:>8} {:>12} {:>15}".format(
-                item["Movie ID"], item["Movie Name"][:24], item["Seats Booked"],
-                self.format_currency(item["Ticket Price"]), self.format_currency(sub)
+            lines.append("{:<8} {:<22} {:^15} {:>15} {:>18}".format(
+                item["Movie ID"], 
+                item["Movie Name"][:20], 
+                item["Seats Booked"],
+                self.format_currency(item["Ticket Price"]), 
+                self.format_currency(sub)
             ))
-            lines.append(f"   Seats: {', '.join(item['Seat Numbers'])}")
+            all_seat_codes.extend(item['Seat Numbers'])
     
-        lines.append("-"*85)
+        lines.append("-" * 85)
+        lines.append(f"Seats Code: {', '.join(all_seat_codes)}")
+        lines.append("-" * 85)
+        
         lines.append("{:>68} {:>15}".format("Subtotal:", self.format_currency(subtotal)))
         if discount_rate > 0:
             lines.append("{:>68} -{:>14}".format(f"Discount ({int(discount_rate*100)}%):", self.format_currency(subtotal - discounted_total)))
         lines.append("{:>68} {:>15}".format("After Discount:", self.format_currency(discounted_total)))
         lines.append("{:>68} +{:>14}".format("GST (5%):", self.format_currency(gst_amount)))
-        lines.append("="*85)
+        lines.append("=" * 85)
+        lines.append("{:>68} {:>15}".format("PAYMENT METHOD:", payment))
         lines.append("{:>68} {:>15}".format("GRAND TOTAL:", self.format_currency(grand_total)))
-        lines.append("="*85)
-        return "\n".join(lines)
+        lines.append("=" * 85)
+        return "\n".join(lines)        
 
     def _save_receipt_to_file(self, receipt_no, bill_text):
         if not os.path.exists("customer_receipts"): 
             os.makedirs("customer_receipts")
         receipt_file = os.path.join("customer_receipts", f"receipt_{receipt_no}.txt")
-        with open(receipt_file, "w", encoding="utf-8") as file: file.write(bill_text)
+        with open(receipt_file, "w", encoding="utf-8") as file: 
+            file.write(bill_text)
         return receipt_file
 
     def _save_to_history(self, receipt_no, name, phone, booking_list, grand_total, payment):
         self.booking_history.append({
-            "Receipt No": receipt_no, "Customer Name": name, "Phone": phone,
-            "Date": datetime.now().strftime("%Y-%m-%d"), "Time": datetime.now().strftime("%H:%M:%S"),
+            "Receipt No": receipt_no, 
+            "Customer Name": name, 
+            "Phone": phone,
+            "Date": datetime.now().strftime("%Y-%m-%d"), 
+            "Time": datetime.now().strftime("%H:%M:%S"),
             "Payment Method": payment,
-            "Items": [{"Movie ID": b["Movie ID"], "Name": b["Movie Name"], "Price": b["Ticket Price"],
-                       "Quantity": b["Seats Booked"], "Seat Numbers": b["Seat Numbers"],
-                       "Subtotal": b["Ticket Price"] * b["Seats Booked"]} for b in booking_list],
             "Grand Total": grand_total
         })
         self.save_booking_history()
@@ -764,33 +744,32 @@ class MovieBookingSystem:
             print("=" * 50)
             return
 
-        # 1. Calculate
         subtotal = self._calculate_subtotal(self.booking)
         discounted_total, discount_rate = self.apply_discount(subtotal)
         grand_total, gst_amount = self.calculate_gst(discounted_total)
     
-        # 2. Customer Info
         name = input("Enter customer name (leave blank for 'Guest'): ").strip() or "Guest"
         phone = input("Enter customer phone (optional): ").strip()
         payment = self.payment_method()
 
-        print("\n" + self.print_booking_summary(self.booking))
-        print(f"Final Amount to Pay: {self.format_currency(grand_total)}")
+        print("\nBooking Summary:")
+        self.print_booking_summary(self.booking)
 
         confirm = input(f"Proceed to checkout for {name}? (y/n): ").lower()
-        if confirm != 'y': print("Checkout cancelled."); return
+        if confirm != 'y': 
+            print("Checkout cancelled.")
+            return
 
-        # 3. Generate Receipt
         receipt_no = self.get_next_receipt_number()
-        bill_text = self._generate_receipt_lines(receipt_no, name, phone, self.booking, 
-                                                 subtotal, discounted_total, discount_rate, 
-                                                 gst_amount, grand_total, payment)
+        bill_text = self._generate_receipt_lines(
+            receipt_no, name, phone, self.booking, 
+            subtotal, discounted_total, discount_rate, 
+            gst_amount, grand_total, payment
+        )
     
-        # 4. Save
         receipt_file = self._save_receipt_to_file(receipt_no, bill_text)
         self._save_to_history(receipt_no, name, phone, self.booking, grand_total, payment)
 
-        # 5. Clear cart
         self.booking.clear()
         self.save_booking()
     
@@ -816,7 +795,8 @@ def main_menu():
         if choice == "1": 
             system.customer_menu()
         elif choice == "2":
-            if system.admin_login(): system.admin_menu()        
+            if system.admin_login(): 
+                system.admin_menu()        
         elif choice == "0":
             system.exit_system()
         else:
