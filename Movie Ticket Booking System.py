@@ -307,8 +307,8 @@ class MovieBookingSystem:
             print("=======================================================")
             return
 
-        total_revenue = sum(booking_record.get("Grand Total", 0) for booking_record in self.history)
-        total_bookings = len(self.history)
+        total_revenue = sum(booking_record.get("Grand Total", 0) for booking_record in self.booking_history)
+        total_bookings = len(self.booking_history)
 
         print("\n==================== SALES REPORT ====================")
         print(f"Total Bookings : {total_bookings}")
@@ -316,14 +316,14 @@ class MovieBookingSystem:
         print("=======================================================")
 
     def view_booking_history(self):
-        if not self.history:
+        if not self.booking_history:
             print("\n==================== BOOKING HISTORY ====================")
             print("No booking history available.")
             print("==========================================================")
             return
 
         print("\n========================================= BOOKING HISTORY =========================================")
-        for idx, rec in enumerate(self.history, start=1):
+        for idx, rec in enumerate(self.booking_history, start=1):
             phone = rec.get('Phone', '').strip()
             if not phone:
                 phone = "N/A"
