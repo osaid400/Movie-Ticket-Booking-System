@@ -52,6 +52,8 @@ Movie-Ticket-Booking-System/
 │   ├── receipt_1002.txt
 │   └── ...
 └── README.md
+```
+
 ---
 
 ## How to Run
@@ -78,7 +80,7 @@ python movie_booking_system.py
 
 ## Example Outputs
 
-## View Movies
+### View Movies
 
 ```text
 ==================================================================================================================================
@@ -87,13 +89,13 @@ Movie ID   Movie Name                     Genre        Show Time            Pric
 101        Avengers: Endgame              Action       18:00            Rs. 800.00                  12 / 12
 102        Titanic                        Romance      21:00            Rs. 650.00                  10 / 12
 ==================================================================================================================================
----
+```
 
-## Visual Seat Grid Mapping & Selection
+### Visual Seat Grid Mapping & Selection
 
 ```text
               =====================================
-                         SCREEN THIS WAY             
+                         SCREEN THIS WAY
               =====================================
 
   ROW A :    [A1]   [A2]   [A3]   [A4]
@@ -107,11 +109,9 @@ Seat codes: A1, A2
 
 2 seat(s) booked successfully for Avengers: Endgame!
 Your Assigned Seats: A1, A2
-
 ```
 
-
-## View My Booking
+### View My Booking
 
 ```text
 ===============================================================================================================================
@@ -123,7 +123,7 @@ Movie ID        Movie Name               Genre              Ticket Price        
 
 ---
 
-## Calculate Bill (With GST & Discount)
+### Calculate Bill (With GST & Discount)
 
 ```text
 =============================================== BILL DETAILS ===============================================
@@ -140,8 +140,7 @@ Movie ID        Movie Name               Genre              Ticket Price        
 ===============================================================================================================================
 ```
 
-
-## Book Movie
+### Book Movie
 
 ```text
 Enter the Movie ID: 101
@@ -161,12 +160,11 @@ Remaining Available Seats: A3, A4, B1, B2, B3, B4, C1, C2
 
 ---
 
-
-## Receipt Format (.txt output)
+### Receipt Format (.txt output)
 
 ```text
 =====================================================================================
-                               MOVIE BOOKING - RECEIPT                               
+                               MOVIE BOOKING - RECEIPT
 =====================================================================================
 Receipt No        : 1001
 Customer Name     : John
@@ -187,18 +185,18 @@ Seats Code: A2, A3
                                                      PAYMENT METHOD:            Card
                                                         GRAND TOTAL:    Rs. 1,365.00
 =====================================================================================
-
 ```
 
 ---
+
 ## Concepts Covered
 
-* Object-Oriented Programming (OOP): Class design, encapsulation, and class methods (Movie, User, MovieBookingSystem).
-* CRUD Operations: Complete management of movie listings and customer bookings.
-* JSON Data Serialization: Managing persistent state across multiple files (movies.json, booking.json, booking_history.json).
-* Financial Logic: Auto calculation of volume discounts and GST.
-* Visual Representation: Rendering a 2D matrix seating layout directly on the terminal.
-* Defensive Input Handling: Strong input validation and exception catching across all CLI menus.
+* **Object-Oriented Programming (OOP):** Class design, encapsulation, and class methods (`Movie`, `BookingCart`, `ReceiptGenerator`, `MovieBookingSystem`).
+* **CRUD Operations:** Complete management of movie listings and customer bookings.
+* **JSON Data Serialization:** Managing persistent state across multiple files (`movies.json`, `booking.json`, `booking_history.json`).
+* **Financial Logic:** Auto calculation of volume discounts and GST.
+* **Visual Representation:** Rendering a 2D matrix seating layout directly on the terminal.
+* **Defensive Input Handling:** Strong input validation and exception catching across all CLI menus.
 
 ---
 
@@ -228,4 +226,4 @@ This project helped me practice and solidify key software engineering concepts:
 
 **Muhammad Abdullah Farooq**
 
-GitHub: https://github.com/osaid400
+GitHub: [https://github.com/osaid400](https://github.com/osaid400)
