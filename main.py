@@ -1,9 +1,10 @@
 # ============================================
-# MOVIE TICKET BOOKING SYSTEM
-# Author: Muhammad Abdullah Farooq
+# Movie Ticket Booking System
 # Application Entry Point
 # Language: Python 3.13
+# Author: Muhammad Abdullah Farooq
 # ============================================
+
 from src.UI import UserInterface
 
 
