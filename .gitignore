@@ -1,3 +1,22 @@
-booking.json
-booking_history.json
-users.json
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# JSON Data Files
+data/*.json
+
+# Generated Receipts & Reports Folders
+receipts/
+reports/
+
+# IDE & OS Specific Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
